@@ -1,0 +1,1691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Study Planner Pro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --warning-gradient: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            --danger-gradient: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            --dark-bg: #1a1a2e;
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --text-primary: #2c3e50;
+            --text-secondary: #7f8c8d;
+            --border-color: #e1e5e9;
+            --shadow-light: 0 10px 40px rgba(0,0,0,0.1);
+            --shadow-heavy: 0 15px 50px rgba(0,0,0,0.2);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--primary-gradient);
+            min-height: 100vh;
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 20px rgba(0,0,0,0.3);
+            font-weight: 700;
+            background: linear-gradient(45deg, #fff, #f0f0f0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 50px;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.05);
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            border-radius: 15px;
+            padding: 15px 20px;
+            box-shadow: var(--shadow-heavy);
+            z-index: 1000;
+            transform: translateX(100%);
+            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            max-width: 300px;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.success { border-left: 4px solid #27ae60; }
+        .notification.warning { border-left: 4px solid #f39c12; }
+        .notification.error { border-left: 4px solid #e74c3c; }
+        .notification.info { border-left: 4px solid #3498db; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: var(--shadow-light);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--primary-gradient);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-heavy);
+        }
+
+        .stat-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            filter: drop-shadow(0 5px 15px rgba(0,0,0,0.2));
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 25px;
+            padding: 35px;
+            box-shadow: var(--shadow-light);
+            backdrop-filter: blur(20px);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-heavy);
+        }
+
+        .card h2 {
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 25px;
+            font-size: 1.6rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            background: rgba(255,255,255,0.8);
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .btn {
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-success { background: var(--success-gradient); }
+        .btn-warning { background: var(--warning-gradient); }
+        .btn-danger { background: var(--danger-gradient); }
+        .btn-small { padding: 8px 16px; font-size: 12px; }
+
+        .search-filter {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .filter-select {
+            min-width: 120px;
+        }
+
+        .goals-list,
+        .tasks-list {
+            margin-top: 25px;
+            max-height: 500px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .goals-list::-webkit-scrollbar,
+        .tasks-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .goals-list::-webkit-scrollbar-thumb,
+        .tasks-list::-webkit-scrollbar-thumb {
+            background: var(--primary-gradient);
+            border-radius: 3px;
+        }
+
+        .goal-item,
+        .task-item {
+            background: rgba(248, 249, 250, 0.8);
+            border: 1px solid rgba(233, 236, 239, 0.5);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .goal-item::before,
+        .task-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .goal-item:hover,
+        .task-item:hover {
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            transform: translateY(-3px);
+            background: white;
+        }
+
+        .priority-high::before { background: var(--danger-gradient); }
+        .priority-medium::before { background: var(--warning-gradient); }
+        .priority-low::before { background: var(--success-gradient); }
+
+        .goal-header,
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .goal-title,
+        .task-title {
+            font-weight: 700;
+            color: var(--text-primary);
+            font-size: 1.1rem;
+        }
+
+        .goal-deadline,
+        .task-deadline {
+            font-size: 12px;
+            color: var(--text-secondary);
+            background: rgba(0,0,0,0.05);
+            padding: 4px 8px;
+            border-radius: 6px;
+        }
+
+        .progress-container {
+            margin: 15px 0;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: rgba(0,0,0,0.1);
+            border-radius: 5px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary-gradient);
+            border-radius: 5px;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            animation: progress-shine 2s infinite;
+        }
+
+        @keyframes progress-shine {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .status-completed { background: linear-gradient(135deg, #d5f4e6, #feffff); border-color: #27ae60; }
+        .status-in-progress { background: linear-gradient(135deg, #fef9e7, #feffff); border-color: #f39c12; }
+        .status-not-started { background: linear-gradient(135deg, #fadbd8, #feffff); border-color: #e74c3c; }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .timeline {
+            grid-column: 1 / -1;
+            background: var(--card-bg);
+            border-radius: 25px;
+            padding: 35px;
+            box-shadow: var(--shadow-light);
+            backdrop-filter: blur(20px);
+        }
+
+        .timeline h2 {
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 30px;
+            text-align: center;
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .timeline-container {
+            position: relative;
+            max-height: 500px;
+            overflow-y: auto;
+            padding: 20px 0;
+        }
+
+        .timeline-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+            padding: 20px;
+            background: rgba(255,255,255,0.6);
+            border-radius: 15px;
+            border-left: 5px solid transparent;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .timeline-item:hover {
+            transform: translateX(10px);
+            box-shadow: var(--shadow-light);
+            background: white;
+        }
+
+        .timeline-item.overdue {
+            border-left-color: #e74c3c;
+            background: linear-gradient(135deg, #fadbd8, rgba(255,255,255,0.8));
+        }
+
+        .timeline-item.due-soon {
+            border-left-color: #f39c12;
+            background: linear-gradient(135deg, #fef9e7, rgba(255,255,255,0.8));
+        }
+
+        .timeline-item.upcoming {
+            border-left-color: #27ae60;
+            background: linear-gradient(135deg, #d5f4e6, rgba(255,255,255,0.8));
+        }
+
+        .timeline-date {
+            min-width: 120px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-right: 20px;
+            text-align: center;
+            background: rgba(0,0,0,0.05);
+            padding: 10px;
+            border-radius: 10px;
+        }
+
+        .timeline-content {
+            flex: 1;
+        }
+
+        .timeline-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--text-primary);
+        }
+
+        .timeline-description {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: var(--text-secondary);
+            font-style: italic;
+            padding: 40px 20px;
+            background: rgba(0,0,0,0.02);
+            border-radius: 15px;
+            border: 2px dashed rgba(0,0,0,0.1);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: var(--shadow-heavy);
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .close:hover {
+            color: #000;
+        }
+
+        .study-session {
+            background: var(--success-gradient);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 30px;
+            color: white;
+            text-align: center;
+        }
+
+        .timer-display {
+            font-size: 3rem;
+            font-weight: 700;
+            margin: 20px 0;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .timer-controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .chart-container {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: var(--shadow-light);
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .search-filter {
+                flex-direction: column;
+            }
+
+            .timeline-item {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .timeline-date {
+                margin-right: 0;
+                margin-bottom: 10px;
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .task-category {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin: 5px 5px 5px 0;
+        }
+
+        .category-assignment { background: #e3f2fd; color: #1976d2; }
+        .category-exam { background: #fff3e0; color: #f57c00; }
+        .category-reading { background: #f3e5f5; color: #7b1fa2; }
+        .category-project { background: #e8f5e8; color: #388e3c; }
+        .category-other { background: #fafafa; color: #616161; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            <h1>📚 Smart Study Planner Pro</h1>
+            <p>Advanced study management with intelligent insights and productivity tracking</p>
+        </div>
+
+        <div class="notification" id="notification">
+            <div id="notificationContent"></div>
+        </div>
+
+        <!-- Study Session Timer -->
+        <div class="study-session">
+            <h3>🎯 Focus Session</h3>
+            <div class="timer-display" id="timerDisplay">25:00</div>
+            <div class="timer-controls">
+                <button class="btn" onclick="studyPlanner.startTimer()">Start</button>
+                <button class="btn btn-warning" onclick="studyPlanner.pauseTimer()">Pause</button>
+                <button class="btn btn-danger" onclick="studyPlanner.resetTimer()">Reset</button>
+                <select id="timerPreset" onchange="studyPlanner.setTimerPreset(this.value)">
+                    <option value="25">Pomodoro (25min)</option>
+                    <option value="15">Short Focus (15min)</option>
+                    <option value="45">Deep Work (45min)</option>
+                    <option value="5">Break (5min)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card fade-in">
+                <div class="stat-icon">🎯</div>
+                <div class="stat-number" id="totalGoals">0</div>
+                <div class="stat-label">Active Goals</div>
+            </div>
+            <div class="stat-card fade-in">
+                <div class="stat-icon">📝</div>
+                <div class="stat-number" id="totalTasks">0</div>
+                <div class="stat-label">Total Tasks</div>
+            </div>
+            <div class="stat-card fade-in">
+                <div class="stat-icon">✅</div>
+                <div class="stat-number" id="completedTasks">0</div>
+                <div class="stat-label">Completed</div>
+            </div>
+            <div class="stat-card fade-in">
+                <div class="stat-icon">📊</div>
+                <div class="stat-number" id="overallProgress">0%</div>
+                <div class="stat-label">Overall Progress</div>
+            </div>
+            <div class="stat-card fade-in">
+                <div class="stat-icon">🔥</div>
+                <div class="stat-number" id="studyStreak">0</div>
+                <div class="stat-label">Study Streak</div>
+            </div>
+            <div class="stat-card fade-in">
+                <div class="stat-icon">⏱️</div>
+                <div class="stat-number" id="totalStudyTime">0h</div>
+                <div class="stat-label">Study Time</div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="card fade-in">
+                <h2>🎯 Study Goals Manager</h2>
+                <form id="goalForm">
+                    <div class="form-group">
+                        <label for="goalTitle">Goal Title</label>
+                        <input type="text" id="goalTitle" placeholder="e.g., Master Advanced Calculus" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="goalDescription">Description</label>
+                        <textarea id="goalDescription" rows="3" placeholder="Describe your learning objectives and success criteria..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="goalDeadline">Target Date</label>
+                        <input type="date" id="goalDeadline" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="goalPriority">Priority Level</label>
+                        <select id="goalPriority">
+                            <option value="high">🔴 High Priority</option>
+                            <option value="medium" selected>🟡 Medium Priority</option>
+                            <option value="low">🟢 Low Priority</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="goalCategory">Category</label>
+                        <select id="goalCategory">
+                            <option value="academic">📚 Academic</option>
+                            <option value="professional">💼 Professional</option>
+                            <option value="personal">🌱 Personal Development</option>
+                            <option value="skill">🛠️ Skill Building</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn">Create Goal</button>
+                </form>
+
+                <div class="search-filter">
+                    <input type="text" class="search-input" id="goalSearch" placeholder="🔍 Search goals..." onkeyup="studyPlanner.filterGoals()">
+                    <select class="filter-select" id="goalFilter" onchange="studyPlanner.filterGoals()">
+                        <option value="all">All Goals</option>
+                        <option value="high">High Priority</option>
+                        <option value="medium">Medium Priority</option>
+                        <option value="low">Low Priority</option>
+                        <option value="academic">Academic</option>
+                        <option value="professional">Professional</option>
+                        <option value="personal">Personal</option>
+                        <option value="skill">Skills</option>
+                    </select>
+                </div>
+
+                <div class="goals-list" id="goalsList">
+                    <div class="empty-state">🎯 No goals yet! Create your first study goal to get started on your learning journey.</div>
+                </div>
+            </div>
+
+            <div class="card fade-in">
+                <h2>📝 Task Management</h2>
+                <form id="taskForm">
+                    <div class="form-group">
+                        <label for="taskTitle">Task Title</label>
+                        <input type="text" id="taskTitle" placeholder="e.g., Complete Chapter 7 exercises" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="taskGoal">Link to Goal</label>
+                        <select id="taskGoal">
+                            <option value="">Select a goal...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="taskCategory">Task Category</label>
+                        <select id="taskCategory">
+                            <option value="assignment">📄 Assignment</option>
+                            <option value="exam">📋 Exam Prep</option>
+                            <option value="reading">📖 Reading</option>
+                            <option value="project">🚀 Project</option>
+                            <option value="other">📌 Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="taskDueDate">Due Date & Time</label>
+                        <input type="datetime-local" id="taskDueDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="taskPriority">Priority</label>
+                        <select id="taskPriority">
+                            <option value="high">🔴 High</option>
+                            <option value="medium" selected>🟡 Medium</option>
+                            <option value="low">🟢 Low</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="taskEstimatedTime">Estimated Time (hours)</label>
+                        <input type="number" id="taskEstimatedTime" min="0.5" step="0.5" placeholder="2.5">
+                    </div>
+                    <div class="form-group">
+                        <label for="taskReminder">Reminder</label>
+                        <select id="taskReminder">
+                            <option value="0">No reminder</option>
+                            <option value="15">15 minutes before</option>
+                            <option value="30">30 minutes before</option>
+                            <option value="60">1 hour before</option>
+                            <option value="1440">1 day before</option>
+                            <option value="2880">2 days before</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn">Add Task</button>
+                </form>
+
+                <div class="search-filter">
+                    <input type="text" class="search-input" id="taskSearch" placeholder="🔍 Search tasks..." onkeyup="studyPlanner.filterTasks()">
+                    <select class="filter-select" id="taskFilter" onchange="studyPlanner.filterTasks()">
+                        <option value="all">All Tasks</option>
+                        <option value="not-started">Not Started</option>
+                        <option value="in-progress">In Progress</option>
+                        <option value="completed">Completed</option>
+                        <option value="overdue">Overdue</option>
+                        <option value="due-today">Due Today</option>
+                    </select>
+                </div>
+
+                <div class="tasks-list" id="tasksList">
+                    <div class="empty-state">📝 No tasks yet! Add your first task to start organizing your study schedule.</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="timeline fade-in">
+            <h2>📅 Smart Timeline & Calendar</h2>
+            <div class="timeline-container" id="timelineContainer">
+                <div class="empty-state">📅 Your personalized study timeline will appear here once you add goals and tasks.</div>
+            </div>
+        </div>
+
+        <div class="analytics-grid fade-in">
+            <div class="chart-container">
+                <h3>📈 Progress Analytics</h3>
+                <canvas id="progressChart" width="400" height="200"></canvas>
+            </div>
+            <div class="chart-container">
+                <h3>⏰ Study Time Distribution</h3>
+                <canvas id="timeChart" width="400" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Goal
+     <!-- Modal for editing -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="studyPlanner.closeModal()">&times;</span>
+            <h2 id="modalTitle">Edit Item</h2>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <script>
+        class StudyPlannerPro {
+            constructor() {
+                this.goals = [];
+                this.tasks = [];
+                this.studySessions = [];
+                this.timer = {
+                    minutes: 25,
+                    seconds: 0,
+                    isRunning: false,
+                    interval: null
+                };
+                this.isDarkTheme = false;
+                this.studyStreak = 0;
+                this.totalStudyTime = 0;
+                
+                this.init();
+            }
+
+            init() {
+                this.loadData();
+                this.setupEventListeners();
+                this.updateStats();
+                this.updateTimeline();
+                this.setMinDate();
+                this.checkReminders();
+                setInterval(() => this.checkReminders(), 60000); // Check every minute
+            }
+
+            setupEventListeners() {
+                document.getElementById('goalForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.addGoal();
+                });
+
+                document.getElementById('taskForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.addTask();
+                });
+
+                // Close modal when clicking outside
+                window.addEventListener('click', (e) => {
+                    const modal = document.getElementById('editModal');
+                    if (e.target === modal) {
+                        this.closeModal();
+                    }
+                });
+            }
+
+            setMinDate() {
+                const today = new Date().toISOString().split('T')[0];
+                document.getElementById('goalDeadline').min = today;
+                
+                const now = new Date();
+                now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+                document.getElementById('taskDueDate').min = now.toISOString().slice(0, 16);
+            }
+
+            addGoal() {
+                const goal = {
+                    id: Date.now(),
+                    title: document.getElementById('goalTitle').value,
+                    description: document.getElementById('goalDescription').value,
+                    deadline: document.getElementById('goalDeadline').value,
+                    priority: document.getElementById('goalPriority').value,
+                    category: document.getElementById('goalCategory').value,
+                    progress: 0,
+                    createdAt: new Date().toISOString(),
+                    status: 'not-started'
+                };
+
+                this.goals.push(goal);
+                this.saveData();
+                this.renderGoals();
+                this.updateTaskGoalOptions();
+                this.updateStats();
+                this.updateTimeline();
+                this.showNotification('Goal created successfully!', 'success');
+                document.getElementById('goalForm').reset();
+            }
+
+            addTask() {
+                const task = {
+                    id: Date.now(),
+                    title: document.getElementById('taskTitle').value,
+                    goalId: document.getElementById('taskGoal').value || null,
+                    category: document.getElementById('taskCategory').value,
+                    dueDate: document.getElementById('taskDueDate').value,
+                    priority: document.getElementById('taskPriority').value,
+                    estimatedTime: parseFloat(document.getElementById('taskEstimatedTime').value) || 1,
+                    reminder: parseInt(document.getElementById('taskReminder').value) || 0,
+                    status: 'not-started',
+                    progress: 0,
+                    createdAt: new Date().toISOString(),
+                    completedAt: null
+                };
+
+                this.tasks.push(task);
+                this.saveData();
+                this.renderTasks();
+                this.updateStats();
+                this.updateTimeline();
+                this.showNotification('Task added successfully!', 'success');
+                document.getElementById('taskForm').reset();
+            }
+
+            renderGoals() {
+                const goalsList = document.getElementById('goalsList');
+                const searchTerm = document.getElementById('goalSearch').value.toLowerCase();
+                const filter = document.getElementById('goalFilter').value;
+
+                let filteredGoals = this.goals.filter(goal => {
+                    const matchesSearch = goal.title.toLowerCase().includes(searchTerm) || 
+                                        goal.description.toLowerCase().includes(searchTerm);
+                    const matchesFilter = filter === 'all' || 
+                                        goal.priority === filter || 
+                                        goal.category === filter;
+                    return matchesSearch && matchesFilter;
+                });
+
+                if (filteredGoals.length === 0) {
+                    goalsList.innerHTML = '<div class="empty-state">🎯 No goals match your search criteria.</div>';
+                    return;
+                }
+
+                goalsList.innerHTML = filteredGoals.map(goal => `
+                    <div class="goal-item priority-${goal.priority}">
+                        <div class="goal-header">
+                            <h4 class="goal-title">${goal.title}</h4>
+                            <span class="goal-deadline">📅 ${new Date(goal.deadline).toLocaleDateString()}</span>
+                        </div>
+                        <p style="margin-bottom: 15px; color: var(--text-secondary);">${goal.description}</p>
+                        <div class="progress-container">
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: ${goal.progress}%"></div>
+                            </div>
+                            <small style="color: var(--text-secondary); margin-top: 5px; display: block;">${goal.progress}% Complete</small>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 15px;">
+                            <div>
+                                <span class="task-category category-${goal.category}">${this.getCategoryIcon(goal.category)} ${goal.category}</span>
+                                <span class="task-category priority-${goal.priority}">${this.getPriorityIcon(goal.priority)} ${goal.priority}</span>
+                            </div>
+                            <div class="actions">
+                                <button class="btn btn-small btn-success" onclick="studyPlanner.updateGoalProgress(${goal.id}, ${Math.min(100, goal.progress + 25)})">+25%</button>
+                                <button class="btn btn-small" onclick="studyPlanner.editGoal(${goal.id})">Edit</button>
+                                <button class="btn btn-small btn-danger" onclick="studyPlanner.deleteGoal(${goal.id})">Delete</button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            renderTasks() {
+                const tasksList = document.getElementById('tasksList');
+                const searchTerm = document.getElementById('taskSearch').value.toLowerCase();
+                const filter = document.getElementById('taskFilter').value;
+                const now = new Date();
+
+                let filteredTasks = this.tasks.filter(task => {
+                    const matchesSearch = task.title.toLowerCase().includes(searchTerm);
+                    let matchesFilter = true;
+
+                    if (filter !== 'all') {
+                        const dueDate = new Date(task.dueDate);
+                        const isOverdue = dueDate < now && task.status !== 'completed';
+                        const isDueToday = dueDate.toDateString() === now.toDateString();
+
+                        switch (filter) {
+                            case 'overdue':
+                                matchesFilter = isOverdue;
+                                break;
+                            case 'due-today':
+                                matchesFilter = isDueToday;
+                                break;
+                            default:
+                                matchesFilter = task.status === filter;
+                        }
+                    }
+                    return matchesSearch && matchesFilter;
+                });
+
+                // Sort tasks by due date
+                filteredTasks.sort((a, b) => new Date(a.dueDate) - new Date(b.dueDate));
+
+                if (filteredTasks.length === 0) {
+                    tasksList.innerHTML = '<div class="empty-state">📝 No tasks match your search criteria.</div>';
+                    return;
+                }
+
+                tasksList.innerHTML = filteredTasks.map(task => {
+                    const dueDate = new Date(task.dueDate);
+                    const isOverdue = dueDate < now && task.status !== 'completed';
+                    const isDueToday = dueDate.toDateString() === now.toDateString();
+                    
+                    let statusClass = `status-${task.status}`;
+                    if (isOverdue) statusClass += ' overdue';
+
+                    const goal = this.goals.find(g => g.id == task.goalId);
+                    const goalName = goal ? goal.title : 'No goal linked';
+
+                    return `
+                        <div class="task-item priority-${task.priority} ${statusClass}">
+                            <div class="task-header">
+                                <h4 class="task-title">${task.title}</h4>
+                                <span class="task-deadline ${isOverdue ? 'text-danger' : isDueToday ? 'text-warning' : ''}">${dueDate.toLocaleString()}</span>
+                            </div>
+                            <div style="margin-bottom: 15px;">
+                                <small style="color: var(--text-secondary);">🎯 ${goalName}</small>
+                            </div>
+                            <div class="progress-container">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: ${task.progress}%"></div>
+                                </div>
+                                <small style="color: var(--text-secondary); margin-top: 5px; display: block;">${task.progress}% Complete</small>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 15px; flex-wrap: wrap; gap: 10px;">
+                                <div>
+                                    <span class="task-category category-${task.category}">${this.getCategoryIcon(task.category)} ${task.category}</span>
+                                    <span class="task-category priority-${task.priority}">${this.getPriorityIcon(task.priority)} ${task.priority}</span>
+                                    <span class="task-category">${this.getStatusIcon(task.status)} ${task.status.replace('-', ' ')}</span>
+                                    <span class="task-category">⏱️ ${task.estimatedTime}h</span>
+                                </div>
+                                <div class="actions">
+                                    ${task.status !== 'completed' ? `
+                                        <button class="btn btn-small btn-success" onclick="studyPlanner.updateTaskProgress(${task.id}, ${Math.min(100, task.progress + 25)})">+25%</button>
+                                        ${task.progress === 100 ? `<button class="btn btn-small btn-success" onclick="studyPlanner.markTaskComplete(${task.id})">Complete</button>` : ''}
+                                    ` : ''}
+                                    <button class="btn btn-small" onclick="studyPlanner.editTask(${task.id})">Edit</button>
+                                    <button class="btn btn-small btn-danger" onclick="studyPlanner.deleteTask(${task.id})">Delete</button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            updateStats() {
+                const completedTasks = this.tasks.filter(task => task.status === 'completed').length;
+                const totalProgress = this.goals.length > 0 
+                    ? Math.round(this.goals.reduce((sum, goal) => sum + goal.progress, 0) / this.goals.length)
+                    : 0;
+
+                document.getElementById('totalGoals').textContent = this.goals.length;
+                document.getElementById('totalTasks').textContent = this.tasks.length;
+                document.getElementById('completedTasks').textContent = completedTasks;
+                document.getElementById('overallProgress').textContent = totalProgress + '%';
+                document.getElementById('studyStreak').textContent = this.studyStreak;
+                document.getElementById('totalStudyTime').textContent = Math.round(this.totalStudyTime) + 'h';
+
+                this.updateTaskGoalOptions();
+            }
+
+            updateTaskGoalOptions() {
+                const select = document.getElementById('taskGoal');
+                select.innerHTML = '<option value="">Select a goal...</option>' +
+                    this.goals.map(goal => `<option value="${goal.id}">${goal.title}</option>`).join('');
+            }
+
+            updateTimeline() {
+                const timeline = document.getElementById('timelineContainer');
+                const items = [];
+                const now = new Date();
+
+                // Add goal deadlines
+                this.goals.forEach(goal => {
+                    if (goal.progress < 100) {
+                        const dueDate = new Date(goal.deadline);
+                        const daysDiff = Math.ceil((dueDate - now) / (1000 * 60 * 60 * 24));
+                        
+                        items.push({
+                            date: dueDate,
+                            title: `🎯 ${goal.title}`,
+                            description: `Goal deadline - ${goal.progress}% complete`,
+                            type: daysDiff < 0 ? 'overdue' : daysDiff <= 3 ? 'due-soon' : 'upcoming'
+                        });
+                    }
+                });
+
+                // Add task due dates
+                this.tasks.forEach(task => {
+                    if (task.status !== 'completed') {
+                        const dueDate = new Date(task.dueDate);
+                        const daysDiff = Math.ceil((dueDate - now) / (1000 * 60 * 60 * 24));
+                        
+                        items.push({
+                            date: dueDate,
+                            title: `📝 ${task.title}`,
+                            description: `Task due - ${task.progress}% complete`,
+                            type: daysDiff < 0 ? 'overdue' : daysDiff <= 1 ? 'due-soon' : 'upcoming'
+                        });
+                    }
+                });
+
+                // Sort by date
+                items.sort((a, b) => a.date - b.date);
+
+                if (items.length === 0) {
+                    timeline.innerHTML = '<div class="empty-state">📅 Your timeline is clear! Add some goals and tasks with deadlines.</div>';
+                    return;
+                }
+
+                timeline.innerHTML = items.map(item => `
+                    <div class="timeline-item ${item.type}">
+                        <div class="timeline-date">${item.date.toLocaleDateString()}</div>
+                        <div class="timeline-content">
+                            <div class="timeline-title">${item.title}</div>
+                            <div class="timeline-description">${item.description}</div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // Timer functionality
+            startTimer() {
+                if (!this.timer.isRunning) {
+                    this.timer.isRunning = true;
+                    this.timer.interval = setInterval(() => {
+                        if (this.timer.seconds === 0) {
+                            if (this.timer.minutes === 0) {
+                                this.timerComplete();
+                                return;
+                            }
+                            this.timer.minutes--;
+                            this.timer.seconds = 59;
+                        } else {
+                            this.timer.seconds--;
+                        }
+                        this.updateTimerDisplay();
+                    }, 1000);
+                }
+            }
+
+            pauseTimer() {
+                this.timer.isRunning = false;
+                clearInterval(this.timer.interval);
+            }
+
+            resetTimer() {
+                this.pauseTimer();
+                const preset = document.getElementById('timerPreset').value;
+                this.timer.minutes = parseInt(preset);
+                this.timer.seconds = 0;
+                this.updateTimerDisplay();
+            }
+
+            setTimerPreset(minutes) {
+                this.resetTimer();
+                this.timer.minutes = parseInt(minutes);
+                this.updateTimerDisplay();
+            }
+
+            updateTimerDisplay() {
+                const display = document.getElementById('timerDisplay');
+                const mins = String(this.timer.minutes).padStart(2, '0');
+                const secs = String(this.timer.seconds).padStart(2, '0');
+                display.textContent = `${mins}:${secs}`;
+            }
+
+            timerComplete() {
+                this.pauseTimer();
+                this.showNotification('🎉 Focus session complete! Great job!', 'success');
+                
+                // Add to study time
+                const sessionTime = parseInt(document.getElementById('timerPreset').value) / 60;
+                this.totalStudyTime += sessionTime;
+                this.studyStreak += 1;
+                
+                this.saveData();
+                this.updateStats();
+                
+                // Play notification sound (if supported)
+                if ('Notification' in window && Notification.permission === 'granted') {
+                    new Notification('Study Session Complete!', {
+                        body: 'Time for a break! You\'ve completed your focus session.',
+                        icon: '📚'
+                    });
+                }
+            }
+
+            // CRUD operations
+            updateGoalProgress(goalId, newProgress) {
+                const goal = this.goals.find(g => g.id === goalId);
+                if (goal) {
+                    goal.progress = Math.min(100, Math.max(0, newProgress));
+                    if (goal.progress === 100 && goal.status !== 'completed') {
+                        goal.status = 'completed';
+                        this.showNotification(`🎉 Goal "${goal.title}" completed!`, 'success');
+                    } else if (goal.progress > 0 && goal.status === 'not-started') {
+                        goal.status = 'in-progress';
+                    }
+                    this.saveData();
+                    this.renderGoals();
+                    this.updateStats();
+                }
+            }
+
+            updateTaskProgress(taskId, newProgress) {
+                const task = this.tasks.find(t => t.id === taskId);
+                if (task) {
+                    task.progress = Math.min(100, Math.max(0, newProgress));
+                    if (task.progress === 100) {
+                        task.status = 'completed';
+                        task.completedAt = new Date().toISOString();
+                        this.showNotification(`✅ Task "${task.title}" ready to complete!`, 'success');
+                    } else if (task.progress > 0 && task.status === 'not-started') {
+                        task.status = 'in-progress';
+                    }
+                    this.saveData();
+                    this.renderTasks();
+                    this.updateStats();
+                    this.updateGoalProgressFromTasks(task.goalId);
+                }
+            }
+
+            markTaskComplete(taskId) {
+                const task = this.tasks.find(t => t.id === taskId);
+                if (task && task.progress === 100) {
+                    task.status = 'completed';
+                    task.completedAt = new Date().toISOString();
+                    this.showNotification(`🎉 Task "${task.title}" completed!`, 'success');
+                    this.saveData();
+                    this.renderTasks();
+                    this.updateStats();
+                    this.updateTimeline();
+                    this.updateGoalProgressFromTasks(task.goalId);
+                }
+            }
+
+            updateGoalProgressFromTasks(goalId) {
+                if (!goalId) return;
+                
+                const relatedTasks = this.tasks.filter(t => t.goalId == goalId);
+                if (relatedTasks.length === 0) return;
+
+                const avgProgress = relatedTasks.reduce((sum, task) => sum + task.progress, 0) / relatedTasks.length;
+                const goal = this.goals.find(g => g.id == goalId);
+                
+                if (goal) {
+                    goal.progress = Math.round(avgProgress);
+                    if (goal.progress === 100) {
+                        goal.status = 'completed';
+                    } else if (goal.progress > 0) {
+                        goal.status = 'in-progress';
+                    }
+                    this.renderGoals();
+                }
+            }
+
+            deleteGoal(goalId) {
+                if (confirm('Are you sure you want to delete this goal? This will also remove all related tasks.')) {
+                    this.goals = this.goals.filter(g => g.id !== goalId);
+                    this.tasks = this.tasks.filter(t => t.goalId != goalId);
+                    this.saveData();
+                    this.renderGoals();
+                    this.renderTasks();
+                    this.updateStats();
+                    this.updateTimeline();
+                    this.showNotification('Goal deleted successfully', 'info');
+                }
+            }
+
+            deleteTask(taskId) {
+                if (confirm('Are you sure you want to delete this task?')) {
+                    const task = this.tasks.find(t => t.id === taskId);
+                    this.tasks = this.tasks.filter(t => t.id !== taskId);
+                    this.saveData();
+                    this.renderTasks();
+                    this.updateStats();
+                    this.updateTimeline();
+                    if (task && task.goalId) {
+                        this.updateGoalProgressFromTasks(task.goalId);
+                    }
+                    this.showNotification('Task deleted successfully', 'info');
+                }
+            }
+
+            // Filtering
+            filterGoals() {
+                this.renderGoals();
+            }
+
+            filterTasks() {
+                this.renderTasks();
+            }
+
+            // Utility functions
+            getCategoryIcon(category) {
+                const icons = {
+                    assignment: '📄',
+                    exam: '📋',
+                    reading: '📖',
+                    project: '🚀',
+                    academic: '📚',
+                    professional: '💼',
+                    personal: '🌱',
+                    skill: '🛠️',
+                    other: '📌'
+                };
+                return icons[category] || '📌';
+            }
+
+            getPriorityIcon(priority) {
+                const icons = {
+                    high: '🔴',
+                    medium: '🟡',
+                    low: '🟢'
+                };
+                return icons[priority] || '🟡';
+            }
+
+            getStatusIcon(status) {
+                const icons = {
+                    'not-started': '⭕',
+                    'in-progress': '🔄',
+                    'completed': '✅'
+                };
+                return icons[status] || '⭕';
+            }
+
+            // Notifications and reminders
+            checkReminders() {
+                const now = new Date();
+                
+                this.tasks.forEach(task => {
+                    if (task.status !== 'completed' && task.reminder > 0) {
+                        const dueDate = new Date(task.dueDate);
+                        const reminderTime = new Date(dueDate.getTime() - (task.reminder * 60000));
+                        
+                        if (now >= reminderTime && now < dueDate) {
+                            const key = `reminder_${task.id}_${task.reminder}`;
+                            if (!sessionStorage.getItem(key)) {
+                                this.showNotification(`⏰ Reminder: "${task.title}" is due in ${task.reminder} minutes!`, 'warning');
+                                sessionStorage.setItem(key, 'shown');
+                            }
+                        }
+                    }
+                });
+            }
+
+            showNotification(message, type = 'info') {
+                const notification = document.getElementById('notification');
+                const content = document.getElementById('notificationContent');
+                
+                content.textContent = message;
+                notification.className = `notification ${type}`;
+                notification.classList.add('show');
+                
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                }, 4000);
+            }
+
+            // Theme toggle
+            toggleTheme() {
+                this.isDarkTheme = !this.isDarkTheme;
+                document.body.classList.toggle('dark-theme', this.isDarkTheme);
+                document.querySelector('.theme-toggle').textContent = this.isDarkTheme ? '☀️' : '🌙';
+                this.saveData();
+            }
+
+            // Data persistence
+            saveData() {
+                const data = {
+                    goals: this.goals,
+                    tasks: this.tasks,
+                    studySessions: this.studySessions,
+                    studyStreak: this.studyStreak,
+                    totalStudyTime: this.totalStudyTime,
+                    isDarkTheme: this.isDarkTheme
+                };
+                localStorage.setItem('studyPlannerData', JSON.stringify(data));
+            }
+
+            loadData() {
+                try {
+                    const data = JSON.parse(localStorage.getItem('studyPlannerData') || '{}');
+                    this.goals = data.goals || [];
+                    this.tasks = data.tasks || [];
+                    this.studySessions = data.studySessions || [];
+                    this.studyStreak = data.studyStreak || 0;
+                    this.totalStudyTime = data.totalStudyTime || 0;
+                    this.isDarkTheme = data.isDarkTheme || false;
+                    
+                    if (this.isDarkTheme) {
+                        document.body.classList.add('dark-theme');
+                        document.querySelector('.theme-toggle').textContent = '☀️';
+                    }
+                    
+                    this.renderGoals();
+                    this.renderTasks();
+                } catch (error) {
+                    console.error('Error loading data:', error);
+                }
+            }
+
+            // Modal functions
+            closeModal() {
+                document.getElementById('editModal').style.display = 'none';
+            }
+
+            editGoal(goalId) {
+                const goal = this.goals.find(g => g.id === goalId);
+                if (!goal) return;
+
+                const modal = document.getElementById('editModal');
+                const title = document.getElementById('modalTitle');
+                const body = document.getElementById('modalBody');
+
+                title.textContent = 'Edit Goal';
+                body.innerHTML = `
+                    <form id="editGoalForm">
+                        <div class="form-group">
+                            <label>Goal Title</label>
+                            <input type="text" id="editGoalTitle" value="${goal.title}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Description</label>
+                            <textarea id="editGoalDescription" rows="3">${goal.description}</textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Target Date</label>
+                            <input type="date" id="editGoalDeadline" value="${goal.deadline}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Priority Level</label>
+                            <select id="editGoalPriority">
+                                <option value="high" ${goal.priority === 'high' ? 'selected' : ''}>🔴 High Priority</option>
+                                <option value="medium" ${goal.priority === 'medium' ? 'selected' : ''}>🟡 Medium Priority</option>
+                                <option value="low" ${goal.priority === 'low' ? 'selected' : ''}>🟢 Low Priority</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Category</label>
+                            <select id="editGoalCategory">
+                                <option value="academic" ${goal.category === 'academic' ? 'selected' : ''}>📚 Academic</option>
+                                <option value="professional" ${goal.category === 'professional' ? 'selected' : ''}>💼 Professional</option>
+                                <option value="personal" ${goal.category === 'personal' ? 'selected' : ''}>🌱 Personal Development</option>
+                                <option value="skill" ${goal.category === 'skill' ? 'selected' : ''}>🛠️ Skill Building</option>
+                            </select>
+                        </div>
+                        <div class="actions">
+                            <button type="submit" class="btn">Update Goal</button>
+                            <button type="button" class="btn btn-secondary" onclick="studyPlanner.closeModal()">Cancel</button>
+                        </div>
+                    </form>
+                `;
+
+                document.getElementById('editGoalForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    goal.title = document.getElementById('editGoalTitle').value;
+                    goal.description = document.getElementById('editGoalDescription').value;
+                    goal.deadline = document.getElementById('editGoalDeadline').value;
+                    goal.priority = document.getElementById('editGoalPriority').value;
+                    goal.category = document.getElementById('editGoalCategory').value;
+                    
+                    this.saveData();
+                    this.renderGoals();
+                    this.updateTimeline();
+                    this.closeModal();
+                    this.showNotification('Goal updated successfully!', 'success');
+                });
+
+                modal.style.display = 'block';
+            }
+
+            editTask(taskId) {
+                const task = this.tasks.find(t => t.id === taskId);
+                if (!task) return;
+
+                const modal = document.getElementById('editModal');
+                const title = document.getElementById('modalTitle');
+                const body = document.getElementById('modalBody');
+
+                title.textContent = 'Edit Task';
+                body.innerHTML = `
+                    <form id="editTaskForm">
+                        <div class="form-group">
+                            <label>Task Title</label>
+                            <input type="text" id="editTaskTitle" value="${task.title}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Link to Goal</label>
+                            <select id="editTaskGoal">
+                                <option value="">Select a goal...</option>
+                                ${this.goals.map(goal => `<option value="${goal.id}" ${task.goalId == goal.id ? 'selected' : ''}>${goal.title}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Task Category</label>
+                            <select id="editTaskCategory">
+                                <option value="assignment" ${task.category === 'assignment' ? 'selected' : ''}>📄 Assignment</option>
+                                <option value="exam" ${task.category === 'exam' ? 'selected' : ''}>📋 Exam Prep</option>
+                                <option value="reading" ${task.category === 'reading' ? 'selected' : ''}>📖 Reading</option>
+                                <option value="project" ${task.category === 'project' ? 'selected' : ''}>🚀 Project</option>
+                                <option value="other" ${task.category === 'other' ? 'selected' : ''}>📌 Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Due Date & Time</label>
+                            <input type="datetime-local" id="editTaskDueDate" value="${task.dueDate}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Priority</label>
+                            <select id="editTaskPriority">
+                                <option value="high" ${task.priority === 'high' ? 'selected' : ''}>🔴 High</option>
+                                <option value="medium" ${task.priority === 'medium' ? 'selected' : ''}>🟡 Medium</option>
+                                <option value="low" ${task.priority === 'low' ? 'selected' : ''}>🟢 Low</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Estimated Time (hours)</label>
+                            <input type="number" id="editTaskEstimatedTime" value="${task.estimatedTime}" min="0.5" step="0.5">
+                        </div>
+                        <div class="form-group">
+                            <label>Reminder</label>
+                            <select id="editTaskReminder">
+                                <option value="0" ${task.reminder === 0 ? 'selected' : ''}>No reminder</option>
+                                <option value="15" ${task.reminder === 15 ? 'selected' : ''}>15 minutes before</option>
+                                <option value="30" ${task.reminder === 30 ? 'selected' : ''}>30 minutes before</option>
+                                <option value="60" ${task.reminder === 60 ? 'selected' : ''}>1 hour before</option>
+                                <option value="1440" ${task.reminder === 1440 ? 'selected' : ''}>1 day before</option>
+                                <option value="2880" ${task.reminder === 2880 ? 'selected' : ''}>2 days before</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Status</label>
+                            <select id="editTaskStatus">
+                                <option value="not-started" ${task.status === 'not-started' ? 'selected' : ''}>Not Started</option>
+                                <option value="in-progress" ${task.status === 'in-progress' ? 'selected' : ''}>In Progress</option>
+                                <option value="completed" ${task.status === 'completed' ? 'selected' : ''}>Completed</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Progress (%)</label>
+                            <input type="range" id="editTaskProgress" min="0" max="100" value="${task.progress}" 
+                                   oninput="document.getElementById('progressValue').textContent = this.value + '%'">
+                            <span id="progressValue">${task.progress}%</span>
+                        </div>
+                        <div class="actions">
+                            <button type="submit" class="btn">Update Task</button>
+                            <button type="button" class="btn btn-secondary" onclick="studyPlanner.closeModal()">Cancel</button>
+                        </div>
+                    </form>
+                `;
+
+                document.getElementById('editTaskForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const oldGoalId = task.goalId;
+                    
+                    task.title = document.getElementById('editTaskTitle').value;
+                    task.goalId = document.getElementById('editTaskGoal').value || null;
+                    task.category = document.getElementById('editTaskCategory').value;
+                    task.dueDate = document.getElementById('editTaskDueDate').value;
+                    task.priority = document.getElementById('editTaskPriority').value;
+                    task.estimatedTime = parseFloat(document.getElementById('editTaskEstimatedTime').value);
+                    task.reminder = parseInt(document.getElementById('editTaskReminder').value);
+                    task.status = document.getElementById('editTaskStatus').value;
+                    task.progress = parseInt(document.getElementById('editTaskProgress').value);
+                    
+                    if (task.status === 'completed' && !task.completedAt) {
+                        task.completedAt = new Date().toISOString();
+                    } else if (task.status !== 'completed') {
+                        task.completedAt = null;
+                    }
+                    
+                    this.saveData();
+                    this.renderTasks();
+                    this.updateStats();
+                    this.updateTimeline();
+                    
+                    // Update goal progress for both old and new goals
+                    if (oldGoalId) this.updateGoalProgressFromTasks(oldGoalId);
+                    if (task.goalId && task.goalId !== oldGoalId) this.updateGoalProgressFromTasks(task.goalId);
+                    
+                    this.closeModal();
+                    this.showNotification('Task updated successfully!', 'success');
+                });
+
+                modal.style.display = 'block';
+            }
+        }
+
+        // Initialize the application
+        const studyPlanner = new StudyPlannerPro();
+
+        // Request notification permission
+        if ('Notification' in window && Notification.permission === 'default') {
+            Notification.requestPermission();
+        }
+
+        // Add some sample data for demonstration (only if no data exists)
+        if (studyPlanner.goals.length === 0 && studyPlanner.tasks.length === 0) {
+            // Add sample goal
+            studyPlanner.goals.push({
+                id: Date.now(),
+                title: "Master JavaScript Fundamentals",
+                description: "Learn core JavaScript concepts including ES6+, async/await, and DOM manipulation",
+                deadline: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                priority: "high",
+                category: "academic",
+                progress: 25,
+                createdAt: new Date().toISOString(),
+                status: 'in-progress'
+            });
+
+            // Add sample task
+            studyPlanner.tasks.push({
+                id: Date.now() + 1,
+                title: "Complete Chapter 5: Functions and Scope",
+                goalId: studyPlanner.goals[0].id,
+                category: "reading",
+                dueDate: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString().slice(0, 16),
+                priority: "high",
+                estimatedTime: 2,
+                reminder: 60,
+                status: 'not-started',
+                progress: 0,
+                createdAt: new Date().toISOString(),
+                completedAt: null
+            });
+
+            studyPlanner.saveData();
+            studyPlanner.renderGoals();
+            studyPlanner.renderTasks();
+            studyPlanner.updateStats();
+            studyPlanner.updateTimeline();
+        }
+    </script>
+</body>
+</html>
